@@ -1,0 +1,3 @@
+# Runtime log (only written when DEBUG := true)
+ShadowFix.log
+*.log
