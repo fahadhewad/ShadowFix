@@ -65,7 +65,8 @@ All settings live at the top of [`ShadowFix.ahk`](ShadowFix.ahk):
 | `CHECK_INTERVAL` | `15000` | Poll interval in milliseconds. |
 | `TOGGLE_HOTKEY` | `"!+{F10}"` | Must match the overlay's Instant Replay toggle (Alt+Z → Settings → Keyboard shortcuts). `!` = Alt, `+` = Shift. |
 | `REG_NAME` | `"DwmDvrEnabledV1"` | The registry value that tracks Instant Replay. See below. |
-| `BLOCKED_PROCESSES` | browsers + Netflix | Focused apps ShadowFix won't re-toggle over. |
+| `BLOCKED_PROCESSES` | _(empty)_ | Focused apps ShadowFix won't re-toggle over. Add HDCP-protected players (browsers, Netflix, etc.) if you want it to wait until you tab away. See the comments in the script for the format. |
+| `BLOCKED_TITLES` | _(empty)_ | Active-window title substrings that also block re-toggling. Empty by default. |
 | `DEBUG` | `false` | Set `true` to log actions to `ShadowFix.log`. |
 
 ## Which registry value?

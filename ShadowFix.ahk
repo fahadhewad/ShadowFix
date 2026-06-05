@@ -32,23 +32,33 @@ TOGGLE_HOTKEY := "!+{F10}"
 REG_KEY  := "HKEY_CURRENT_USER\Software\NVIDIA Corporation\Global\ShadowPlay\NVSPCAPS"
 REG_NAME := "DwmDvrEnabledV1"
 
-; Focused processes ShadowFix must NOT re-toggle over (HDCP-protected players).
-; Keys are lower-case; matching is case-insensitive.
-BLOCKED_PROCESSES := Map(
-    "chrome.exe",   true,
-    "msedge.exe",   true,
-    "firefox.exe",  true,
-    "brave.exe",    true,
-    "opera.exe",    true,
-    "opera_gx.exe", true,
-    "vivaldi.exe",  true,
-    "arc.exe",      true,
-    "netflix.exe",  true,
-    "wwahost.exe",  true   ; hosts the Netflix "Store" app
-)
+; Focused processes ShadowFix must NOT re-toggle over.
+; -----------------------------------------------------------------------------
+; EMPTY BY DEFAULT - ShadowFix will always try to re-enable Instant Replay,
+; regardless of which app is in the foreground. Add an exclusion here when you
+; find a player that turns Instant Replay off (HDCP-protected content, etc.)
+; and you'd rather wait until you tab away before re-enabling.
+;
+; Format: lower-case executable name -> true.  Matching is case-insensitive.
+;
+; Example (uncomment and edit to suit):
+;   BLOCKED_PROCESSES := Map(
+;       "chrome.exe",   true,
+;       "msedge.exe",   true,
+;       "firefox.exe",  true,
+;       "netflix.exe",  true,
+;       "wwahost.exe",  true   ; hosts the Netflix Microsoft Store app
+;   )
+BLOCKED_PROCESSES := Map()
 
-; Active-window titles that should also block re-toggling (case-insensitive).
-BLOCKED_TITLES := ["Netflix"]
+; Active-window titles that should also block re-toggling.
+; -----------------------------------------------------------------------------
+; EMPTY BY DEFAULT. Substring match, case-insensitive. Useful when the same
+; process hosts both blocked and unblocked content (e.g. a browser tab titled
+; "Netflix" vs. one titled "GitHub").
+;
+; Example:  BLOCKED_TITLES := ["Netflix", "Disney+", "Prime Video"]
+BLOCKED_TITLES := []
 
 ; Set to true to append every action to ShadowFix.log next to this script.
 DEBUG := false
