@@ -23,14 +23,20 @@ CHECK_INTERVAL := 15000
 ; (Alt+Z -> Settings -> Keyboard shortcuts). Default Alt+Shift+F10 => "!+{F10}".
 TOGGLE_HOTKEY := "!+{F10}"
 
-; NVIDIA's live Instant Replay (DVR) flag, stored as a 4-byte REG_BINARY:
-;   01 00 00 00 = on,  00 00 00 00 = off
-; On this machine the matching value is "DwmDvrEnabledV1" (DVR is NVIDIA's
-; internal name for Instant Replay). If ShadowFix never reacts, run
-; tools\Detect-ShadowPlayValue.ps1 to find the value that actually flips when
-; Instant Replay turns off, then set REG_NAME below to match.
+; NVIDIA's live Instant Replay flag, stored as a 4-byte REG_BINARY:
+;   01 00 00 00 = on (armed and recording the ring buffer)
+;   00 00 00 00 = off
+;
+; NOTE: NVIDIA stores this under a GUID name, not a friendly one. The other
+; "ShadowPlay" / "DVR" values you'll see in NVSPCAPS are user *preferences*
+; (what you've configured in the NVIDIA app), NOT live state - they stay at 1
+; even when Instant Replay is actually off, which is why polling them never
+; works. The GUID below is the value that actually flips with the live state.
+;
+; If your machine uses a different GUID, run tools\Detect-ShadowPlayValue.ps1
+; - it now scans every value in NVSPCAPS and tells you which one flipped.
 REG_KEY  := "HKEY_CURRENT_USER\Software\NVIDIA Corporation\Global\ShadowPlay\NVSPCAPS"
-REG_NAME := "DwmDvrEnabledV1"
+REG_NAME := "{1B1D3DAA-601D-49E5-8508-81736CA28C6D}"
 
 ; Focused processes ShadowFix must NOT re-toggle over.
 ; -----------------------------------------------------------------------------

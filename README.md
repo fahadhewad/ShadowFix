@@ -64,25 +64,31 @@ All settings live at the top of [`ShadowFix.ahk`](ShadowFix.ahk):
 | --- | --- | --- |
 | `CHECK_INTERVAL` | `15000` | Poll interval in milliseconds. |
 | `TOGGLE_HOTKEY` | `"!+{F10}"` | Must match the overlay's Instant Replay toggle (Alt+Z → Settings → Keyboard shortcuts). `!` = Alt, `+` = Shift. |
-| `REG_NAME` | `"DwmDvrEnabledV1"` | The registry value that tracks Instant Replay. See below. |
+| `REG_NAME` | `"{1B1D3DAA-601D-49E5-8508-81736CA28C6D}"` | The registry value that tracks the **live** Instant Replay state. See below. |
 | `BLOCKED_PROCESSES` | _(empty)_ | Focused apps ShadowFix won't re-toggle over. Add HDCP-protected players (browsers, Netflix, etc.) if you want it to wait until you tab away. See the comments in the script for the format. |
 | `BLOCKED_TITLES` | _(empty)_ | Active-window title substrings that also block re-toggling. Empty by default. |
 | `DEBUG` | `false` | Set `true` to log actions to `ShadowFix.log`. |
 
 ## Which registry value?
 
-NVIDIA does **not** expose a value literally named `ShadowPlayActive`. The flag
-that reflects Instant Replay (DVR) on this setup is **`DwmDvrEnabledV1`**, stored
-as a 4-byte `REG_BINARY` (`01 00 00 00` = on, `00 00 00 00` = off).
+NVIDIA does **not** expose a value literally named `ShadowPlayActive`. Most of
+the friendly-named values under `NVSPCAPS` — `DwmDvrEnabledV1`,
+`IsShadowPlayEnabled`, `RecEnabled` and friends — are user **preferences** and
+stay at `1` even when Instant Replay is actually off. Polling them never works.
 
-If ShadowFix never seems to react, confirm the right value empirically:
+The flag that reflects the **live** state is GUID-named:
+**`{1B1D3DAA-601D-49E5-8508-81736CA28C6D}`**, stored as a 4-byte `REG_BINARY`
+(`01 00 00 00` = on, `00 00 00 00` = off). That's what ShadowFix watches by
+default.
+
+If your machine uses a different GUID, confirm empirically:
 
 ```powershell
 .\tools\Detect-ShadowPlayValue.ps1
 ```
 
-It snapshots NVIDIA's flags, asks you to toggle Instant Replay off, then reports
-exactly which value changed. Put that name in `REG_NAME`.
+It scans every value in `NVSPCAPS`, asks you to toggle Instant Replay off, and
+reports exactly which one flipped. Put that name in `REG_NAME`.
 
 ## License
 
